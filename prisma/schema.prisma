@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  title     String
+  subject   String
+  ownerId   String
+  payload   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId, updatedAt])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  sessionId String
+  role      String
+  content   String
+  parentId  String?
+  branchId  String?
+  mode      String    @default("chat")
+  overview  Json?
+  followUps Json?
+  createdAt DateTime @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([parentId])
+}
+
+model Submission {
+  id        String   @id @default(cuid())
+  sessionId String
+  branchId  String?
+  ownerId   String
+  promptId  String
+  prompt    String
+  kind      String
+  answer    Json
+  isCorrect Boolean?
+  score     Int      @default(0)
+  aiFeedback String  @default("")
+  createdAt DateTime @default(now())
+
+  @@index([sessionId, createdAt])
+  @@index([ownerId, createdAt])
+  @@index([branchId])
+}
+
+model LearningBranch {
+  id        String   @id @default(cuid())
+  sessionId String
+  parentId  String?
+  ownerId   String
+  title     String
+  status    String   @default("draft")
+  payload   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sessionId, updatedAt])
+  @@index([ownerId, updatedAt])
+  @@index([parentId])
+}
+
+model BranchEdit {
+  id        String   @id @default(cuid())
+  branchId  String
+  ownerId   String
+  before    Json
+  after     Json
+  aiReview  Json
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+
+  @@index([branchId, createdAt])
+  @@index([ownerId, createdAt])
+}
